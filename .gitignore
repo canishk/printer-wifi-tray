@@ -1,0 +1,27 @@
+# User config (copy config.example.json → config.json)
+config.json
+.env
+.env.local
+
+# Dependencies and build outputs
+node_modules/
+dist/
+traybin/
+
+# .NET
+PrinterWifiTray/bin/
+PrinterWifiTray/obj/
+*.user
+
+# Logs and local run artifacts
+*.log
+tray.out.log
+tray.err.log
+band-fix-result.txt
+set-band.ps1
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vs/
+.idea/

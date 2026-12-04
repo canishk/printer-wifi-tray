@@ -1,0 +1,26 @@
+{
+    "name":  "printer-wifi-tray",
+    "version":  "1.0.0",
+    "private":  true,
+    "description":  "Taskbar switcher between home Wi-Fi and Brother Wi-Fi Direct, with Cursor-powered error diagnosis",
+    "type":  "module",
+    "main":  "dist/index.js",
+    "scripts":  {
+                    "build":  "tsc",
+                    "start":  "node dist/index.js",
+                    "dev":  "tsx src/index.ts",
+                    "diagnose-api":  "tsx src/server-standalone.ts"
+                },
+    "engines":  {
+                    "node":  "\u003e=20"
+                },
+    "dependencies":  {
+                         "systray2":  "^2.1.4",
+                         "@cursor/sdk":  "^1.5.4"
+                     },
+    "devDependencies":  {
+                            "typescript":  "^5.9.2",
+                            "tsx":  "^4.20.5",
+                            "@types/node":  "^24.3.0"
+                        }
+}
