@@ -42,6 +42,101 @@ Two tray front-ends share the same behavior:
 
 3. **Cursor diagnosis** (optional): copy `.env.example` → `.env` and set `CURSOR_API_KEY` from [Cursor Integrations](https://cursor.com/dashboard/integrations). `.env` is gitignored.
 
+### Finding values for `config.json`
+
+The app runs `netsh wlan connect name="<profile>" ssid="<ssid>"`. On Windows, **profile** is the saved network name in your PC’s Wi‑Fi list; **ssid** is the broadcast name (they are often identical).
+
+#### Home internet (`internet.profile` and `internet.ssid`)
+
+**List saved profiles (profile names):**
+
+```powershell
+netsh wlan show profiles
+```
+
+Under **User profiles**, each line is a valid `internet.profile` value (without quotes in JSON).
+
+**SSID you are connected to right now:**
+
+```powershell
+netsh wlan show interfaces
+```
+
+Look for `SSID` on the `Wi-Fi` interface. That string is usually the same as the profile name for networks you joined from Windows Settings.
+
+**From Settings (GUI):**
+
+1. **Settings → Network & internet → Wi‑Fi → Manage known networks**
+2. Click your home network.
+3. The **Network name** is the SSID; Windows typically stores a profile with the same name.
+
+Use that name for both `internet.profile` and `internet.ssid` unless you know they differ (uncommon for home routers).
+
+#### Brother Wi‑Fi Direct (`printer.profile`, `printer.ssid`, `printer.ip`)
+
+**Turn on Wi‑Fi Direct so the network appears**
+
+On many Brother models (e.g. DCP‑T510W):
+
+1. **Menu → Network → Wi‑Fi Direct → Manual → On** (or enable **Group Owner: On** first, then **Manual**).
+2. The LCD shows the **SSID** and **password** for a few minutes.
+3. SSIDs often look like `DIRECT-xxModel_xxxxx`.
+
+**See if Windows already saved a Direct profile:**
+
+```powershell
+netsh wlan show profiles
+```
+
+Look for a name starting with `DIRECT-`. Use that exact string for both `printer.profile` and `printer.ssid` after you have connected at least once (Windows creates the profile when you join and save the password).
+
+**Connect once manually (if no profile yet)**
+
+1. Join the Direct SSID from **Settings → Wi‑Fi** using the password from the printer screen.
+2. Run `netsh wlan show profiles` again and copy the new `DIRECT-…` name into `config.json`.
+
+**Printer IP (`printer.ip`)**
+
+Brother Wi‑Fi Direct commonly uses **`192.168.118.1`** as the printer’s address on the Direct link. After you are connected to the printer SSID, verify:
+
+```powershell
+ping 192.168.118.1
+```
+
+If ping fails, check the printer’s network report or manual, or run:
+
+```powershell
+arp -a
+```
+
+while on Wi‑Fi Direct and look for a device on a `192.168.118.x` subnet. Put the address that responds to ping in `printer.ip`.
+
+**Do not** put the Wi‑Fi password in `config.json`. The tray only uses profiles Windows already stored.
+
+#### Other `config.json` fields
+
+| Field | Purpose | Typical value |
+|-------|---------|-----------------|
+| `internetPingHost` | Check internet after switching home | `8.8.8.8` or `1.1.1.1` |
+| `diagnose.host` / `diagnose.port` | Local Cursor diagnose API | `127.0.0.1` / `8787` |
+| `repoRoot` | Folder containing `package.json` for auto‑starting the Node diagnose API | Leave `""` to use the folder that contains `config.json` |
+
+#### Wi‑Fi adapter: printer Direct is usually 2.4 GHz
+
+If the Direct SSID never appears in the list but the printer is on, check the adapter is not **5 GHz only**:
+
+```powershell
+Get-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Band Selection" | Format-Table DisplayName, DisplayValue
+```
+
+Set **Band Selection** to **All Band** (or **2.4G Only** for testing) in **Device Manager → your Wi‑Fi adapter → Properties → Advanced**, or via PowerShell (admin):
+
+```powershell
+Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Band Selection" -DisplayValue "1. All Band"
+```
+
+Display values vary by driver; use the list from `Get-NetAdapterAdvancedProperty` for your card.
+
 ## .NET tray
 
 **Requirements:** .NET 8 SDK on Windows.
