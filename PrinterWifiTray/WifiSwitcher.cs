@@ -84,9 +84,13 @@ internal static class WifiSwitcher
         string pingTarget,
         CancellationToken ct)
     {
+        var tuneLog = mode == "internet"
+            ? await WifiAdapterTuner.ApplyInternetPerformanceAsync(ct)
+            : await WifiAdapterTuner.ApplyPrinterPerformanceAsync(ct);
+
         var connect = await RunProcessAsync(
             "netsh", $"wlan connect name=\"{profile}\" ssid=\"{ssid}\"", ct);
-        var connectOut = connect.Output.Trim();
+        var connectOut = $"{connect.Output.Trim()}{Environment.NewLine}[adapter-tune]{Environment.NewLine}{tuneLog}".Trim();
 
         if (mode == "printer")
         {
@@ -116,11 +120,25 @@ internal static class WifiSwitcher
             ct);
 
         var ok = associated == ssid && ping.Ok;
-        var message = ok
-            ? mode == "printer"
-                ? $"Connected to printer ({ssid}). Internet is unavailable until you switch back."
-                : $"Connected to internet ({ssid})."
-            : snapshotAfter.ErrorHint ?? $"Failed to reach {pingTarget} on {ssid}.";
+        string message;
+        if (ok && mode == "printer")
+        {
+            message = $"Connected to printer ({ssid}). Internet is unavailable until you switch back.";
+        }
+        else if (ok && mode == "internet")
+        {
+            var band = await WifiAdapterTuner.GetConnectedBandAsync(ct);
+            var bandNote = band is not null && band.Contains("5", StringComparison.Ordinal)
+                ? $"Linked on {band} with performance-oriented adapter settings."
+                : band is not null
+                    ? $"Connected, but radio band is {band} (expected 5 GHz for best speed). Check router 5 GHz SSID/profile in config.json."
+                    : "Connected with performance-oriented adapter settings applied.";
+            message = $"Connected to internet ({ssid}). {bandNote}";
+        }
+        else
+        {
+            message = snapshotAfter.ErrorHint ?? $"Failed to reach {pingTarget} on {ssid}.";
+        }
 
         return new SwitchResult
         {

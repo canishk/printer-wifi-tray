@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
+  appConfig,
   INTERNET_PING_HOST,
   INTERNET_PROFILE,
   INTERNET_SSID,
@@ -8,6 +9,11 @@ import {
   PRINTER_PROFILE,
   PRINTER_SSID,
 } from "./config.js";
+import {
+  applyInternetPerformance,
+  applyPrinterPerformance,
+  getConnectedBand,
+} from "./wifiAdapterTuner.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -154,13 +160,18 @@ async function connectMode(
   ssid: string,
   pingTarget: string,
 ): Promise<SwitchResult> {
+  const tuneLog =
+    mode === "internet"
+      ? await applyInternetPerformance(appConfig)
+      : await applyPrinterPerformance(appConfig);
+
   const connect = await run("netsh", [
     "wlan",
     "connect",
     `name=${profile}`,
     `ssid=${ssid}`,
   ]);
-  const connectOut = `${connect.stdout}\n${connect.stderr}`.trim();
+  const connectOut = `${connect.stdout}\n${connect.stderr}\n[adapter-tune]\n${tuneLog}`.trim();
 
   if (mode === "printer") {
     const scan = await run("netsh", ["wlan", "show", "networks"]);
@@ -187,12 +198,22 @@ async function connectMode(
   );
 
   const ok = associated === ssid && ping.ok;
-  const message = ok
-    ? mode === "printer"
-      ? `Connected to printer (${ssid}). Internet is unavailable until you switch back.`
-      : `Connected to internet (${ssid}).`
-    : snapshot.errorHint ??
-      `Failed to reach ${pingTarget} on ${ssid}.`;
+  let message: string;
+  if (ok && mode === "printer") {
+    message = `Connected to printer (${ssid}). Internet is unavailable until you switch back.`;
+  } else if (ok && mode === "internet") {
+    const band = await getConnectedBand();
+    const bandNote =
+      band && band.includes("5")
+        ? `Linked on ${band} with performance-oriented adapter settings.`
+        : band
+          ? `Connected, but radio band is ${band} (expected 5 GHz for best speed).`
+          : "Connected with performance-oriented adapter settings applied.";
+    message = `Connected to internet (${ssid}). ${bandNote}`;
+  } else {
+    message =
+      snapshot.errorHint ?? `Failed to reach ${pingTarget} on ${ssid}.`;
+  }
 
   return {
     ok,

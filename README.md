@@ -137,6 +137,32 @@ Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Band Selection" -Disp
 
 Display values vary by driver; use the list from `Get-NetAdapterAdvancedProperty` for your card.
 
+### Maximum internet speed when switching home
+
+When you **connect to internet**, the tray applies `wifiAdapter.onInternet` settings **before** joining Wi‑Fi. Defaults (in `config.example.json`) aim for best throughput:
+
+| Setting | Typical purpose |
+|---------|-----------------|
+| **Band Selection → 5G Only** | Use 5 GHz radio (higher throughput than 2.4 GHz). |
+| **Preferred Band → Prefer 5GHz** | Favor 5 GHz when scanning/connecting. |
+| **Transmit Power → Highest** | Maximum TX power. |
+| **Power Saving → Disabled** | Avoid adapter throttling. |
+| **802.11 mode → ax** (if supported) | Wi‑Fi 6/6E speeds with a compatible router. |
+| **5 GHz channel bandwidth → Auto** | Widest channel the driver/router negotiate. |
+| **U-APSD → Disabled** | Often better sustained throughput on laptops. |
+
+Use a **5 GHz SSID/profile** in `internet.*` (many routers use a separate name such as `YourNetwork_5G`). After connect, the app checks `netsh wlan show interfaces` for `Band : 5 GHz`.
+
+When you **connect to printer**, `wifiAdapter.onPrinter` switches **Band Selection** back to **All Band** so 2.4 GHz Wi‑Fi Direct is visible.
+
+**List your adapter’s exact option labels** (copy into `config.json`):
+
+```powershell
+Get-NetAdapterAdvancedProperty -Name "Wi-Fi" | Format-Table DisplayName, DisplayValue, ValidDisplayValues -AutoSize
+```
+
+If tuning fails with “Access is denied”, approve the **UAC** prompt (`.NET` tray, when `elevateIfDenied` is `true`) or run the tray once as Administrator.
+
 ## .NET tray
 
 **Requirements:** .NET 8 SDK on Windows.

@@ -1,6 +1,7 @@
-import { loadConfig } from "./loadConfig.js";
+import { loadConfig, type AppConfig } from "./loadConfig.js";
 
 const cfg = loadConfig();
+export const appConfig: AppConfig = cfg;
 
 export const INTERNET_PROFILE = cfg.internet.profile;
 export const INTERNET_SSID = cfg.internet.ssid;

@@ -13,5 +13,22 @@
     "host": "127.0.0.1",
     "port": 8787
   },
-  "repoRoot": ""
+  "repoRoot": "",
+  "wifiAdapter": {
+    "interfaceName": "Wi-Fi",
+    "elevateIfDenied": true,
+    "onInternet": [
+      { "displayName": "Band Selection", "displayValue": "3. 5G Only" },
+      { "displayName": "Preferred Band", "displayValue": "3. Prefer 5GHz band" },
+      { "displayName": "Transmit Power Level", "displayValue": "1. Highest" },
+      { "displayName": "Power Saving", "displayValue": "Disabled" },
+      { "displayName": "802.11ax/ac/n/abg", "displayValue": "1. 802.11ax" },
+      { "displayName": "5GHz channel bandwidth", "displayValue": "1. Auto" },
+      { "displayName": "U-APSD Support", "displayValue": "Disabled" }
+    ],
+    "onPrinter": [
+      { "displayName": "Band Selection", "displayValue": "1. All Band" },
+      { "displayName": "Preferred Band", "displayValue": "1. No Preference" }
+    ]
+  }
 }

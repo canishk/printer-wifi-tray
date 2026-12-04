@@ -20,6 +20,9 @@ internal sealed class AppConfig
     [JsonPropertyName("repoRoot")]
     public string RepoRoot { get; set; } = "";
 
+    [JsonPropertyName("wifiAdapter")]
+    public WifiAdapterTuning WifiAdapter { get; set; } = new();
+
     internal static AppConfig Load()
     {
         var path = ResolveConfigPath();
@@ -83,5 +86,20 @@ internal sealed class AppConfig
 
         [JsonPropertyName("port")]
         public int Port { get; set; } = 8787;
+    }
+
+    internal sealed class WifiAdapterTuning
+    {
+        [JsonPropertyName("interfaceName")]
+        public string InterfaceName { get; set; } = "Wi-Fi";
+
+        [JsonPropertyName("elevateIfDenied")]
+        public bool ElevateIfDenied { get; set; } = true;
+
+        [JsonPropertyName("onInternet")]
+        public List<WifiAdapterTuner.PropertySetting> OnInternet { get; set; } = [];
+
+        [JsonPropertyName("onPrinter")]
+        public List<WifiAdapterTuner.PropertySetting> OnPrinter { get; set; } = [];
     }
 }

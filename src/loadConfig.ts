@@ -2,12 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+export interface AdapterPropertySetting {
+  displayName: string;
+  displayValue: string;
+}
+
 export interface AppConfig {
   internet: { profile: string; ssid: string };
   printer: { profile: string; ssid: string; ip: string };
   internetPingHost: string;
   diagnose: { host: string; port: number };
   repoRoot: string;
+  wifiAdapter?: {
+    interfaceName?: string;
+    elevateIfDenied?: boolean;
+    onInternet?: AdapterPropertySetting[];
+    onPrinter?: AdapterPropertySetting[];
+  };
 }
 
 const defaults: AppConfig = {
